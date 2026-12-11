@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AuraMind AI — Real-Time Affective Computing &amp; Mental Wellness Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <!-- Dynamic Spatial Mesh Background -->
+    <div class="spatial-canvas" aria-hidden="true">
+        <div class="mesh-blob blob-primary"></div>
+        <div class="mesh-blob blob-secondary"></div>
+        <div class="mesh-grid"></div>
+    </div>
+
+    <div class="app-layout">
+        <!-- Glassmorphic Navigation Rail -->
+        <aside class="nav-rail">
+            <div class="rail-top">
+                <div class="brand-lockup">
+                    <div class="brand-emblem">
+                        <span class="emblem-core">🧠</span>
+                    </div>
+                    <div>
+                        <span class="brand-title">AuraMind <span class="pro-tag">AI</span></span>
+                        <span class="brand-subtitle">Affective Wellness Engine</span>
+                    </div>
+                </div>
+
+                <nav class="rail-nav" aria-label="Workspace Views">
+                    <button class="rail-btn active" data-target="view-studio">
+                        <span class="rail-icon">🎥</span>
+                        <span class="rail-text">Live Vision Studio</span>
+                    </button>
+                    <button class="rail-btn" data-target="view-analytics">
+                        <span class="rail-icon">📊</span>
+                        <span class="rail-text">Emotion Telemetry</span>
+                    </button>
+                    <button class="rail-btn" data-target="view-therapy">
+                        <span class="rail-icon">🎧</span>
+                        <span class="rail-text">Calm &amp; Sound Lab</span>
+                    </button>
+                    <button class="rail-btn" data-target="view-journal">
+                        <span class="rail-icon">📔</span>
+                        <span class="rail-text">Mindful Journal</span>
+                    </button>
+                    <button class="rail-btn" data-target="view-architecture">
+                        <span class="rail-icon">⚙️</span>
+                        <span class="rail-text">AI Pipeline &amp; Docs</span>
+                    </button>
+                </nav>
+            </div>
+
+            <div class="rail-bottom">
+                <!-- Live Wellness Index Gauge -->
+                <div class="wellness-meter-card">
+                    <div class="meter-head">
+                        <span>WELLNESS INDEX</span>
+                        <strong id="wellnessScoreText">84%</strong>
+                    </div>
+                    <div class="meter-track">
+                        <div class="meter-fill" id="wellnessMeterFill" style="width: 84%"></div>
+                    </div>
+                    <small id="sessionTimerText">Session: 00m 00s</small>
+                </div>
+
+                <div class="live-state-card">
+                    <div class="state-emoji-orb" id="railEmoji">😌</div>
+                    <div>
+                        <span class="state-kicker">DETECTED AFFECT</span>
+                        <strong id="railMoodTitle">Calm &amp; Centered</strong>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Viewport -->
+        <main class="viewport">
+            <header class="top-header">
+                <div>
+                    <div class="breadcrumb">AFFECTIVE COMPUTING SUITE / <span id="crumbSection">LIVE VISION STUDIO</span></div>
+                    <h1 id="viewTitle">Live Vision Studio</h1>
+                </div>
+
+                <div class="header-actions">
+                    <div class="telemetry-chip">
+                        <span class="mono" id="fpsIndicator">24.0 FPS</span>
+                    </div>
+                    <div class="telemetry-chip" id="faceLockChip">
+                        <span class="dot-indicator"></span>
+                        <span id="faceLockText">Scanning Face</span>
+                    </div>
+                    <button class="btn-export" id="exportReportBtn" title="Download Session Wellness Report">
+                        ⬇ Export Report
+                    </button>
+                </div>
+            </header>
+
+            <!-- VIEW 1: LIVE VISION STUDIO -->
+            <section class="workspace-view active" id="view-studio">
+                <div class="studio-bento">
+                    <!-- Left: Camera HUD + Live Neural Probabilities -->
+                    <div class="glass-panel camera-panel">
+                        <div class="panel-top">
+                            <div>
+                                <span class="kicker">OPENCV + DEEPFACE REAL-TIME INFERENCE</span>
+                                <h2>Facial Expression Telemetry</h2>
+                            </div>
+                            <div class="hud-badges">
+                                <span class="mono-badge" id="confPill">CONF: 82%</span>
+                                <button class="icon-toggle" id="privacyBlurBtn" title="Toggle Privacy Blur">👁️ Privacy</button>
+                            </div>
+                        </div>
+
+                        <div class="vision-viewport" id="visionViewport">
+                            <img src="{{ url_for('video_feed') }}" id="webcamStream" alt="Live Affective Video Stream">
+                            <div class="hud-scanline" aria-hidden="true"></div>
+
+                            <!-- Floating Animated Emoji HUD -->
+                            <div class="emotion-hud-overlay">
+                                <div class="hud-emoji-ring">
+                                    <span class="hud-emoji" id="hudEmoji">😌</span>
+                                </div>
+                                <div>
+                                    <span class="hud-badge" id="hudBadge">OPTIMAL BASELINE</span>
+                                    <strong class="hud-title" id="hudTitle">Calm &amp; Centered</strong>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Multi-Class Softmax Distribution -->
+                        <div class="distribution-panel">
+                            <div class="dist-header">
+                                <span>Multi-Class Emotion Probability Distribution</span>
+                                <span class="mono" id="lastSyncTime">SYNCED</span>
+                            </div>
+                            <div class="dist-grid">
+                                <div class="dist-row">
+                                    <span class="dist-label">😄 Happy</span>
+                                    <div class="dist-track"><div class="dist-fill happy" id="bar-happy" style="width:12%"></div></div>
+                                    <span class="dist-val mono" id="val-happy">12%</span>
+                                </div>
+                                <div class="dist-row">
+                                    <span class="dist-label">😌 Neutral</span>
+                                    <div class="dist-track"><div class="dist-fill neutral" id="bar-neutral" style="width:72%"></div></div>
+                                    <span class="dist-val mono" id="val-neutral">72%</span>
+                                </div>
+                                <div class="dist-row">
+                                    <span class="dist-label">😢 Sad</span>
+                                    <div class="dist-track"><div class="dist-fill sad" id="bar-sad" style="width:4%"></div></div>
+                                    <span class="dist-val mono" id="val-sad">4%</span>
+                                </div>
+                                <div class="dist-row">
+                                    <span class="dist-label">😡 Angry</span>
+                                    <div class="dist-track"><div class="dist-fill angry" id="bar-angry" style="width:3%"></div></div>
+                                    <span class="dist-val mono" id="val-angry">3%</span>
+                                </div>
+                                <div class="dist-row">
+                                    <span class="dist-label">😲 Surprise</span>
+                                    <div class="dist-track"><div class="dist-fill surprise" id="bar-surprise" style="width:5%"></div></div>
+                                    <span class="dist-val mono" id="val-surprise">5%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Right: Adaptive Care Engine & Affirmations -->
+                    <div class="studio-side">
+                        <div class="glass-panel care-hero-panel" id="careHeroPanel">
+                            <div class="hero-top">
+                                <div class="hero-emoji-stage">
+                                    <span class="hero-emoji-lg" id="cardEmoji">😌</span>
+                                </div>
+                                <div>
+                                    <span class="kicker" id="cardBadge">OPTIMAL BASELINE</span>
+                                    <h2 id="cardTitle">Calm &amp; Centered</h2>
+                                </div>
+                            </div>
+
+                            <p class="care-description" id="cardAdvice">
+                                Your expression reflects emotional equilibrium and steady focus. This is an ideal state for deep work, structured problem-solving, or mindful reflection.
+                            </p>
+
+                            <div class="affirmation-banner">
+                                <span class="banner-kicker">✨ DAILY AFFIRMATION</span>
+                                <p id="cardAffirmation">"My mind is clear, grounded, and ready for purposeful focus."</p>
+                            </div>
+
+                            <div class="insight-cards">
+                                <div class="mini-callout">
+                                    <span class="banner-kicker">⚡ RECOMMENDED ACTION</span>
+                                    <p id="cardAction">Stay in flow or schedule a 2-minute eye-rest break.</p>
+                                </div>
+                                <div class="mini-callout">
+                                    <span class="banner-kicker">💭 SELF-REFLECTION PROMPT</span>
+                                    <p id="cardPrompt">How aligned are my energy and focus with my top priority today?</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Live Affective Timeline -->
+                        <div class="glass-panel timeline-panel">
+                            <div class="panel-top compact">
+                                <h3>Affective Stream History</h3>
+                                <span class="mono-sm">LAST 12 STATES</span>
+                            </div>
+                            <div class="timeline-strip" id="timelineStrip">
+                                <div class="t-node"><span>😌</span><small>Init</small></div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 2: EMOTION TELEMETRY & ANALYTICS -->
+            <section class="workspace-view" id="view-analytics">
+                <div class="stats-bento">
+                    <div class="glass-panel stat-tile">
+                        <span class="stat-emoji">😄</span>
+                        <div>
+                            <span class="kicker">JOY &amp; POSITIVITY</span>
+                            <h2 class="mono" id="stat-happy">0</h2>
+                        </div>
+                    </div>
+                    <div class="glass-panel stat-tile">
+                        <span class="stat-emoji">😌</span>
+                        <div>
+                            <span class="kicker">CALM BASELINE</span>
+                            <h2 class="mono" id="stat-neutral">0</h2>
+                        </div>
+                    </div>
+                    <div class="glass-panel stat-tile">
+                        <span class="stat-emoji">😢</span>
+                        <div>
+                            <span class="kicker">LOW / MELANCHOLIC</span>
+                            <h2 class="mono" id="stat-sad">0</h2>
+                        </div>
+                    </div>
+                    <div class="glass-panel stat-tile">
+                        <span class="stat-emoji">😡</span>
+                        <div>
+                            <span class="kicker">TENSION / STRESS</span>
+                            <h2 class="mono" id="stat-angry">0</h2>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="glass-panel chart-panel">
+                    <div class="panel-top">
+                        <div>
+                            <span class="kicker">SESSION DISTRIBUTION</span>
+                            <h2>Cumulative Emotional Balance</h2>
+                        </div>
+                        <span class="mono-badge" id="totalFramesBadge">0 SAMPLES</span>
+                    </div>
+                    <div class="stacked-bar-container">
+                        <div class="stacked-bar" id="cumulativeStackedBar">
+                            <div class="seg happy" style="width: 25%"></div>
+                            <div class="seg neutral" style="width: 50%"></div>
+                            <div class="seg sad" style="width: 15%"></div>
+                            <div class="seg angry" style="width: 10%"></div>
+                        </div>
+                    </div>
+                    <div class="legend-grid">
+                        <div class="legend-card"><span>😄</span><strong>Happy</strong><small>Elevated mood &amp; smiling</small></div>
+                        <div class="legend-card"><span>😌</span><strong>Neutral</strong><small>Composed cognitive focus</small></div>
+                        <div class="legend-card"><span>😢</span><strong>Sad</strong><small>Fatigue or emotional heaviness</small></div>
+                        <div class="legend-card"><span>😡</span><strong>Angry</strong><small>Brow/jaw tension &amp; stress</small></div>
+                        <div class="legend-card"><span>😨</span><strong>Fear / Anxious</strong><small>Restlessness &amp; worry</small></div>
+                        <div class="legend-card"><span>😲</span><strong>Surprise</strong><small>Sudden alertness shift</small></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 3: CALM & SOUND LAB (Web Audio Synthesizer + Breathwork) -->
+            <section class="workspace-view" id="view-therapy">
+                <div class="therapy-bento">
+                    <div class="glass-panel">
+                        <span class="kicker">PARASYMPATHETIC RESET</span>
+                        <h2>4-4-4 Box Breathing Visualizer</h2>
+                        <p class="sub-copy">Synchronize your breath with the kinetic ring to lower cortisol and calm your nervous system.</p>
+
+                        <div class="breath-arena">
+                            <div class="breath-halo" id="breathHalo">
+                                <div class="breath-core" id="breathCore">
+                                    <span id="breathLabel">READY</span>
+                                </div>
+                            </div>
+                        </div>
+                        <p class="breath-guide-text" id="breathGuideText">Click Start to initiate a guided 4-second inhale, hold, and exhale loop.</p>
+                        <button class="btn-gradient" id="breathToggleBtn">Start Guided Breathing</button>
+                    </div>
+
+                    <div class="glass-panel">
+                        <span class="kicker">BINAURAL &amp; AMBIENT AUDIO ENGINE</span>
+                        <h2>Soothing Frequency Generator</h2>
+                        <p class="sub-copy">Pure browser-synthesized calming tones (zero external audio files needed) to relieve stress or boost focus:</p>
+
+                        <div class="sound-cards">
+                            <button class="sound-tile" data-freq="432" id="sound-432">
+                                <span class="sound-icon">🌊</span>
+                                <div>
+                                    <strong>432 Hz Deep Calm</strong>
+                                    <small>Warm harmonic drone for stress &amp; anger relief</small>
+                                </div>
+                                <span class="play-pill">Play</span>
+                            </button>
+
+                            <button class="sound-tile" data-freq="528" id="sound-528">
+                                <span class="sound-icon">✨</span>
+                                <div>
+                                    <strong>528 Hz Clarity &amp; Uplift</strong>
+                                    <small>Gentle soothing resonance for low mood</small>
+                                </div>
+                                <span class="play-pill">Play</span>
+                            </button>
+
+                            <button class="sound-tile" data-freq="396" id="sound-396">
+                                <span class="sound-icon">🌿</span>
+                                <div>
+                                    <strong>396 Hz Grounding Tone</strong>
+                                    <small>Low-frequency anchor for anxiety &amp; tension</small>
+                                </div>
+                                <span class="play-pill">Play</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 4: MINDFUL JOURNAL -->
+            <section class="workspace-view" id="view-journal">
+                <div class="journal-bento">
+                    <div class="glass-panel">
+                        <span class="kicker">EMOTION-TAGGED REFLECTION</span>
+                        <h2>New Mindful Entry</h2>
+                        <p class="sub-copy">Automatically tagged with your live facial state: <strong id="journalMoodTag">😌 Calm &amp; Centered</strong></p>
+                        <textarea id="journalText" rows="5" placeholder="Write what is on your mind right now..."></textarea>
+                        <button class="btn-gradient" id="saveEntryBtn">Save Reflection</button>
+                    </div>
+
+                    <div class="glass-panel">
+                        <div class="panel-top">
+                            <div>
+                                <span class="kicker">LOCAL ENCRYPTED STORAGE</span>
+                                <h2>Reflection Timeline</h2>
+                            </div>
+                            <button class="icon-toggle" id="clearJournalBtn">Clear All</button>
+                        </div>
+                        <div class="entries-feed" id="entriesFeed">
+                            <p class="sub-copy">No entries recorded yet.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- VIEW 5: AI PIPELINE & ARCHITECTURE (Great for GitHub/LinkedIn Showcase!) -->
+            <section class="workspace-view" id="view-architecture">
+                <div class="glass-panel">
+                    <span class="kicker">SYSTEM ARCHITECTURE &amp; TECH STACK</span>
+                    <h2>How AuraMind AI Works Under the Hood</h2>
+                    <p class="sub-copy">Designed as an end-to-end local affective computing pipeline combining real-time computer vision, deep facial expression recognition, and adaptive wellness UX.</p>
+
+                    <div class="arch-pipeline">
+                        <div class="arch-step">
+                            <span class="step-num">01</span>
+                            <h3>OpenCV Video Capture</h3>
+                            <p>Captures webcam frames at ~24–30 FPS with real-time mirror transformation and Haar-Cascade facial ROI localization.</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="step-num">02</span>
+                            <h3>DeepFace CNN Inference</h3>
+                            <p>Extracts multi-class emotion probability distributions across 6 affective states every 5th frame for low-latency feedback.</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="step-num">03</span>
+                            <h3>Flask REST &amp; MJPEG Stream</h3>
+                            <p>Streams annotated frames via multipart MJPEG while serving real-time JSON telemetry and wellness indices to the frontend.</p>
+                        </div>
+                        <div class="arch-step">
+                            <span class="step-num">04</span>
+                            <h3>Adaptive Spatial UI</h3>
+                            <p>Dynamically shifts CSS color tokens, animated emoji HUDs, Web Audio frequencies, and guided breathwork based on user affect.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <script>
+        // 1. Multi-Page Navigation
+        const railBtns = document.querySelectorAll('.rail-btn');
+        const views = document.querySelectorAll('.workspace-view');
+        const viewTitle = document.getElementById('viewTitle');
+        const crumbSection = document.getElementById('crumbSection');
+
+        const titles = {
+            'view-studio': 'Live Vision Studio',
+            'view-analytics': 'Emotion Telemetry',
+            'view-therapy': 'Calm & Sound Lab',
+            'view-journal': 'Mindful Journal',
+            'view-architecture': 'AI Pipeline & Docs'
+        };
+
+        railBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const target = btn.dataset.target;
+                railBtns.forEach(b => b.classList.remove('active'));
+                views.forEach(v => v.classList.remove('active'));
+                btn.classList.add('active');
+                document.getElementById(target).classList.add('active');
+                viewTitle.textContent = titles[target];
+                crumbSection.textContent = titles[target].toUpperCase();
+            });
+        });
+
+        // 2. Privacy Blur Toggle on Webcam
+        const privacyBtn = document.getElementById('privacyBlurBtn');
+        const webcamStream = document.getElementById('webcamStream');
+        let isBlurred = false;
+        privacyBtn.addEventListener('click', () => {
+            isBlurred = !isBlurred;
+            webcamStream.style.filter = isBlurred ? 'blur(18px)' : 'none';
+            privacyBtn.classList.toggle('active', isBlurred);
+        });
+
+        // 3. Real-Time Telemetry Sync
+        let latestPayload = null;
+
+        function formatDuration(sec) {
+            const m = String(Math.floor(sec / 60)).padStart(2, '0');
+            const s = String(sec % 60).padStart(2, '0');
+            return `${m}m ${s}s`;
+        }
+
+        function pollTelemetry() {
+            fetch('/get_care_advice')
+                .then(r => r.json())
+                .then(data => {
+                    latestPayload = data;
+                    const emoji = data.emoji || '😌';
+                    const title = data.title || 'Calm & Centered';
+
+                    // Emojis & Titles
+                    document.getElementById('railEmoji').textContent = emoji;
+                    document.getElementById('hudEmoji').textContent = emoji;
+                    document.getElementById('cardEmoji').textContent = emoji;
+                    document.getElementById('railMoodTitle').textContent = title;
+                    document.getElementById('hudTitle').textContent = title;
+                    document.getElementById('cardTitle').textContent = title;
+                    document.getElementById('journalMoodTag').textContent = `${emoji} ${title}`;
+
+                    // Badges & Copy
+                    document.getElementById('hudBadge').textContent = data.badge;
+                    document.getElementById('cardBadge').textContent = data.badge;
+                    document.getElementById('cardAdvice').textContent = data.advice;
+                    document.getElementById('cardAffirmation').textContent = `"${data.affirmation}"`;
+                    document.getElementById('cardAction').textContent = data.action;
+                    document.getElementById('cardPrompt').textContent = data.prompt;
+
+                    // Telemetry pills
+                    document.getElementById('confPill').textContent = `CONF: ${Math.round(data.confidence)}%`;
+                    document.getElementById('fpsIndicator').textContent = `${data.fps || 24.0} FPS`;
+                    document.getElementById('sessionTimerText').textContent = `Session: ${formatDuration(data.session_seconds || 0)}`;
+                    document.getElementById('wellnessScoreText').textContent = `${data.wellness_index || 84}%`;
+                    document.getElementById('wellnessMeterFill').style.width = `${data.wellness_index || 84}%`;
+
+                    const faceChip = document.getElementById('faceLockChip');
+                    const faceText = document.getElementById('faceLockText');
+                    if (data.face_detected) {
+                        faceChip.classList.add('locked');
+                        faceText.textContent = 'Face Locked';
+                    } else {
+                        faceChip.classList.remove('locked');
+                        faceText.textContent = 'Scanning Face';
+                    }
+
+                    // Dynamic Spatial Accent Color
+                    document.documentElement.style.setProperty('--accent', data.accent);
+                    document.documentElement.style.setProperty('--accent-glow', data.glow);
+
+                    // Probability Bars
+                    if (data.scores) {
+                        ['happy', 'neutral', 'sad', 'angry', 'surprise'].forEach(k => {
+                            const val = Math.min(100, Math.max(0, data.scores[k] || 0));
+                            document.getElementById(`bar-${k}`).style.width = `${val}%`;
+                            document.getElementById(`val-${k}`).textContent = `${Math.round(val)}%`;
+                        });
+                    }
+
+                    // Analytics Counters & Stacked Bar
+                    if (data.counts) {
+                        const c = data.counts;
+                        document.getElementById('stat-happy').textContent = c.happy || 0;
+                        document.getElementById('stat-neutral').textContent = c.neutral || 0;
+                        document.getElementById('stat-sad').textContent = c.sad || 0;
+                        document.getElementById('stat-angry').textContent = c.angry || 0;
+
+                        const total = (c.happy || 0) + (c.neutral || 0) + (c.sad || 0) + (c.angry || 0);
+                        document.getElementById('totalFramesBadge').textContent = `${total} SAMPLES`;
+                        if (total > 0) {
+                            const bar = document.getElementById('cumulativeStackedBar');
+                            bar.innerHTML = `
+                                <div class="seg happy" style="width:${(c.happy/total)*100}%"></div>
+                                <div class="seg neutral" style="width:${(c.neutral/total)*100}%"></div>
+                                <div class="seg sad" style="width:${(c.sad/total)*100}%"></div>
+                                <div class="seg angry" style="width:${(c.angry/total)*100}%"></div>
+                            `;
+                        }
+                    }
+
+                    // Affective Timeline
+                    if (data.history && data.history.length > 0) {
+                        document.getElementById('timelineStrip').innerHTML = data.history.map(item => `
+                            <div class="t-node">
+                                <span>${item.emoji}</span>
+                                <small>${item.time}</small>
+                            </div>
+                        `).join('');
+                    }
+
+                    document.getElementById('lastSyncTime').textContent = new Date().toLocaleTimeString([], {
+                        hour: '2-digit', minute: '2-digit', second: '2-digit'
+                    });
+                })
+                .catch(() => {});
+        }
+
+        pollTelemetry();
+        setInterval(pollTelemetry, 1400);
+
+        // 4. Export Wellness Report (JSON/Text Download)
+        document.getElementById('exportReportBtn').addEventListener('click', () => {
+            if (!latestPayload) return;
+            const report = {
+                application: "AuraMind AI — Affective Wellness Studio",
+                exported_at: new Date().toISOString(),
+                current_emotion: latestPayload.emotion,
+                wellness_index: `${latestPayload.wellness_index}%`,
+                session_duration_sec: latestPayload.session_seconds,
+                emotion_counts: latestPayload.counts,
+                recent_history: latestPayload.history
+            };
+            const blob = new Blob([JSON.stringify(report, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `AuraMind_Session_Report_${Date.now()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+        });
+
+        // 5. Guided 4-4-4 Breathing Loop
+        const breathBtn = document.getElementById('breathToggleBtn');
+        const breathCore = document.getElementById('breathCore');
+        const breathLabel = document.getElementById('breathLabel');
+        const breathGuideText = document.getElementById('breathGuideText');
+        let breathing = false;
+        let breathTimer = null;
+
+        const cycle = [
+            { label: 'INHALE', text: 'Breathe in smoothly through your nose (4s)...', scale: 1.38, ms: 4000 },
+            { label: 'HOLD', text: 'Hold gently without jaw tension (4s)...', scale: 1.38, ms: 4000 },
+            { label: 'EXHALE', text: 'Release air slowly through your mouth (4s)...', scale: 0.88, ms: 4000 }
+        ];
+
+        function runBreathStep(idx = 0) {
+            if (!breathing) return;
+            const step = cycle[idx % cycle.length];
+            breathLabel.textContent = step.label;
+            breathGuideText.textContent = step.text;
+            breathCore.style.transform = `scale(${step.scale})`;
+            breathTimer = setTimeout(() => runBreathStep(idx + 1), step.ms);
+        }
+
+        breathBtn.addEventListener('click', () => {
+            breathing = !breathing;
+            if (breathing) {
+                breathBtn.textContent = 'Stop Breathing Session';
+                runBreathStep(0);
+            } else {
+                clearTimeout(breathTimer);
+                breathBtn.textContent = 'Start Guided Breathing';
+                breathLabel.textContent = 'READY';
+                breathGuideText.textContent = 'Click Start to initiate a guided 4-second inhale, hold, and exhale loop.';
+                breathCore.style.transform = 'scale(1)';
+            }
+        });
+
+        // 6. Web Audio Ambient Synthesizer (432Hz / 528Hz / 396Hz)
+        let audioCtx = null;
+        let activeOsc = null;
+        let activeGain = null;
+        let activeTileId = null;
+
+        function stopAudio() {
+            if (activeOsc) {
+                try { activeOsc.stop(); activeOsc.disconnect(); } catch (e) {}
+                activeOsc = null;
+            }
+            document.querySelectorAll('.sound-tile').forEach(t => {
+                t.classList.remove('playing');
+                t.querySelector('.play-pill').textContent = 'Play';
+            });
+            activeTileId = null;
+        }
+
+        document.querySelectorAll('.sound-tile').forEach(tile => {
+            tile.addEventListener('click', () => {
+                const freq = parseFloat(tile.dataset.freq);
+                if (activeTileId === tile.id) {
+                    stopAudio();
+                    return;
+                }
+                stopAudio();
+                if (!audioCtx) {
+                    audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+                gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.08, audioCtx.currentTime + 1.2);
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+                osc.start();
+
+                activeOsc = osc;
+                activeGain = gain;
+                activeTileId = tile.id;
+                tile.classList.add('playing');
+                tile.querySelector('.play-pill').textContent = 'Stop';
+            });
+        });
+
+        // 7. Mindful Journal (LocalStorage)
+        const journalText = document.getElementById('journalText');
+        const saveEntryBtn = document.getElementById('saveEntryBtn');
+        const entriesFeed = document.getElementById('entriesFeed');
+        const clearJournalBtn = document.getElementById('clearJournalBtn');
+
+        function renderEntries() {
+            const list = JSON.parse(localStorage.getItem('auramind_v3_journal') || '[]');
+            if (list.length === 0) {
+                entriesFeed.innerHTML = '<p class="sub-copy">No entries recorded yet.</p>';
+                return;
+            }
+            entriesFeed.innerHTML = list.map(item => `
+                <div class="entry-card">
+                    <div class="entry-meta">
+                        <span>${item.emoji} <strong>${item.mood}</strong></span>
+                        <small class="mono">${item.time}</small>
+                    </div>
+                    <p>${item.text}</p>
+                </div>
+            `).join('');
+        }
+
+        saveEntryBtn.addEventListener('click', () => {
+            const val = journalText.value.trim();
+            if (!val) return;
+            const list = JSON.parse(localStorage.getItem('auramind_v3_journal') || '[]');
+            list.unshift({
+                emoji: latestPayload ? latestPayload.emoji : '😌',
+                mood: latestPayload ? latestPayload.title : 'Calm & Centered',
+                text: val,
+                time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+            localStorage.setItem('auramind_v3_journal', JSON.stringify(list));
+            journalText.value = '';
+            renderEntries();
+        });
+
+        clearJournalBtn.addEventListener('click', () => {
+            localStorage.removeItem('auramind_v3_journal');
+            renderEntries();
+        });
+
+        renderEntries();
+    </script>
+</body>
+</html>
